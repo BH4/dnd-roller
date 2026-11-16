@@ -167,7 +167,9 @@ class Window(QtWidgets.QMainWindow):
         - self.skill_names: names of skills in alphabetical order
         - self.skill_types: index of relevant attribute for the skills
         - self.skill_prof: bool array indicating which skills have proficiency
+        - self.expertise_prof: bool array indicating which skills have expertise
         - skill_checkbox:
+        - expertise_checkbox:
         - self.skill_mods: integer array of actual skill modifiers
         - self.attack_list: last acceptable input for a custom attack
         """
@@ -411,7 +413,7 @@ class Window(QtWidgets.QMainWindow):
         last_sign = 1
         dice_val = 0
         mod = 0
-        parts = re.split('(\+|-)', roll)
+        parts = re.split(r'(\+|-)', roll)
 
         short_att_list = [x.lower() for x in self.attribute_short]
         for p in parts:
