@@ -34,6 +34,14 @@ class Window(QtWidgets.QMainWindow):
         self.attacks_layout = QGridLayout()
         self.log_layout = QGridLayout()
 
+        # Keep the attacks grid inside a scroll area so the section can grow
+        # to hold any number of attacks without resizing the window.
+        self.attacks_scroll = QtWidgets.QScrollArea(wid)
+        self.attacks_scroll.setWidgetResizable(True)
+        attacks_container = QtWidgets.QWidget()
+        attacks_container.setLayout(self.attacks_layout)
+        self.attacks_scroll.setWidget(attacks_container)
+
         c1_size = 5
         c2 = c1_size+1
         c2_size = 3*c1_size
@@ -44,7 +52,7 @@ class Window(QtWidgets.QMainWindow):
         outside.addLayout(self.saves_layout,       0,    c2,           y//4,   c2_size)
         outside.addLayout(self.skills_layout,      y//4, c2,           3*y//4, c2_size)
         outside.addLayout(self.pass_percep_layout, y,    0,            1,      c1_size+c2_size)
-        outside.addLayout(self.attacks_layout,     0,    c3_start,     y//2,   c3_size)
+        outside.addWidget(self.attacks_scroll,     0,    c3_start,     y//2,   c3_size)
         outside.addLayout(self.log_layout,         y//2, c3_start,     y//2,   c3_size)
 
         self.saves_layout.setVerticalSpacing(0)
@@ -364,11 +372,6 @@ class Window(QtWidgets.QMainWindow):
         self.add_attack_btn.clicked.connect(self.add_attack)
         self.num_attacks = 0
 
-        # Add invisible labels to keep from needing to resize existing widgets
-        spacer = QLabel(' ', self)
-        for i in range(2, 11):
-            self.attacks_layout.addWidget(spacer, i, 0)
-
         # ---------------------------------------------------------------------
         # Roll log Section
         # ---------------------------------------------------------------------
@@ -480,17 +483,13 @@ class Window(QtWidgets.QMainWindow):
 
     def add_attack(self):
         """
-        In this function the button which adds more attacks is moved down,
-        a text box is added for the name, attack bonus, damage, and type.
-        Two buttons are added next to this, one rolls for attacks and the
-        other rolls for damage.
+        Adds a row to the attacks grid with text boxes for the name, attack
+        bonus, damage, and type. Two buttons are added next to this, one rolls
+        for attacks and the other removes the attack. The grid is inside a
+        scroll area, so there is no limit on the number of attacks.
         """
 
         self.num_attacks += 1
-        # Force 9 attacks maximum so it looks good
-        if self.num_attacks == 9:
-            self.add_attack_btn.setVisible(False)
-
         curr_attack_ind = len(self.attack_widget_list)
 
         row = []
@@ -530,11 +529,10 @@ class Window(QtWidgets.QMainWindow):
 
     def remove_attack(self, i):
         """
-        Remove this attack from the lists, move all attacks below it up by
-        40 units as well as the add attack button.
+        Remove this attack from the lists and move all attacks below it up
+        by one row.
         """
         self.num_attacks -= 1
-        self.add_attack_btn.setVisible(True)
 
         for w in self.attack_widget_list[i]:
             w.deleteLater()
@@ -757,4 +755,5 @@ def main():
     sys.exit(app.exec_())
 
 
-main()
+if __name__ == '__main__':
+    main()
